@@ -286,7 +286,7 @@
                                 </div>
                                 <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 hover:bg-white transition cursor-pointer group" onclick="checkDose('check3')">
                                     <input type="checkbox" id="check3" class="medical-check w-5 h-5 accent-blue-600 pointer-events-none">
-                                    <label for="check3" class="text-sm text-gray-700 cursor-pointer group-hover:text-blue-600 transition"><b>Treatment:</b> 500mg Paneer Dosage & Heavy Dancing</label>
+                                    <label for="check3" class="text-sm text-gray-700 cursor-pointer group-hover:text-blue-600 transition"><b>Treatment:</b> Intake High Calorie Food and Burn-out Calorie Dance (both unlimited)</label>
                                 </div>
                             </div>
                         </div>
@@ -302,13 +302,16 @@
                             <i class="far fa-calendar-check mr-2"></i>  Save Appointment
                         </button>
                     </div>
-                    <div class="flex flex-col items-center gap-3">
-                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Navigation Link</p>
-                        <div class="p-2 bg-white rounded-xl scan-glow">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://maps.google.com/?q=J.P.+Tent,+VIP+Park,+Delhi" class="w-20 h-20 rounded border border-gray-100">
+                    
+                    <!-- Updated Map Section: Clickable and Real QR -->
+                    <a href="https://www.google.com/maps/search/?api=1&query=JP+Tent+VIP+Park+Keshav+Puram+New+Delhi" target="_blank" class="flex flex-col items-center gap-3 group cursor-pointer hover:scale-105 transition-transform">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest group-hover:text-blue-600">Navigation Link</p>
+                        <div class="p-2 bg-white rounded-xl scan-glow shadow-md">
+                            <!-- Real QR Code for the address -->
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fwww.google.com%2Fmaps%2Fsearch%2F%3Fapi%3D1%26query%3DJP%2BTent%2BVIP%2BPark%2BKeshav%2BPuram%2BNew%2BDelhi" class="w-20 h-20 rounded border border-gray-100" alt="Scan for Location">
                         </div>
-                        <p class="text-[9px] text-blue-600 font-black">SCAN FOR GPS TO O.T.</p>
-                    </div>
+                        <p class="text-[9px] text-blue-600 font-black underline">CLICK FOR GPS TO O.T.</p>
+                    </a>
                 </div>
 
                 <!-- Final Stamp & Leave Note -->
