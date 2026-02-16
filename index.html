@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription of Love - Abhilasha & Himanshu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Share+Tech+Mono&family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --medical-blue: #0ea5e9;
+            --heart-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background-color: #e0f2fe;
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .handwriting {
+            font-family: 'Dancing Script', cursive;
+            color: #1e3a8a;
+        }
+
+        .mono-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Enhanced Heartbeat Animation */
+        .ekg-container {
+            width: 100%;
+            height: 60px;
+            overflow: hidden;
+            position: relative;
+            background: #000;
+            border-radius: 4px;
+            border: 2px solid #333;
+        }
+
+        .heartbeat-trace {
+            stroke: #39FF14; /* Neon Green */
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 3s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Defibrillator Flash */
+        .shock-flash {
+            animation: flash 0.2s ease-out 2;
+        }
+
+        @keyframes flash {
+            0% { background: white; opacity: 1; }
+            100% { background: transparent; opacity: 0; }
+        }
+
+        .rx-pad {
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s;
+        }
+
+        /* Stamp Animation Logic */
+        .approved-stamp {
+            border: 4px solid var(--heart-red);
+            color: var(--heart-red);
+            padding: 8px 16px;
+            text-transform: uppercase;
+            font-weight: 900;
+            display: inline-block;
+            opacity: 0;
+            border-radius: 4px;
+            background: rgba(239, 68, 68, 0.05);
+            pointer-events: none;
+        }
+
+        .stamp-active {
+            animation: stamp-slam 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes stamp-slam {
+            0% { 
+                opacity: 0; 
+                transform: scale(8) rotate(30deg);
+                filter: blur(10px);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(0.9) rotate(-18deg);
+                filter: blur(0);
+            }
+            100% { 
+                opacity: 0.8; 
+                transform: scale(1) rotate(-15deg);
+            }
+        }
+
+        .floating-element {
+            position: fixed;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+            z-index: 60;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(110vh) rotate(0deg); opacity: 0.6; }
+            to { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .medical-check:checked + label {
+            text-decoration: line-through;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        /* Quiz Styling */
+        .quiz-option {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .quiz-option:hover {
+            background-color: #f0f9ff;
+            border-color: #0ea5e9;
+        }
+
+        /* Attractive Button Animation */
+        .btn-pulse {
+            animation: btn-pulse 2s infinite;
+        }
+        @keyframes btn-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+
+        .scan-glow {
+            animation: scan-glow 1.5s infinite alternate;
+        }
+        @keyframes scan-glow {
+            from { box-shadow: 0 0 5px rgba(14, 165, 233, 0.5); }
+            to { box-shadow: 0 0 20px rgba(14, 165, 233, 0.8); }
+        }
+
+        /* Locked State */
+        .locked-action {
+            filter: grayscale(1);
+            opacity: 0.5;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center py-12 px-4 overflow-x-hidden">
+
+    <!-- Audio Elements -->
+    <audio id="beep-sound">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" type="audio/mpeg">
+    </audio>
+    <!-- Song -->
+    <audio id="song-music" loop preload="auto">
+        <source src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Shahnai_music.ogg" type="audio/ogg">
+    </audio>
+
+    <div id="shock-layer" class="fixed inset-0 pointer-events-none z-[60]"></div>
+
+    <div class="relative w-full max-w-2xl">
+        <!-- Clipboard Clip -->
+        <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 w-40 h-16 bg-gray-400 rounded-lg z-20 flex justify-center pt-2 shadow-inner">
+            <div class="w-24 h-4 bg-gray-500 rounded-full"></div>
+        </div>
+
+        <div class="rx-pad relative bg-white rounded-md z-10 p-6 md:p-10 pt-16 border-t-[12px] border-blue-600">
+            
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start border-b-4 border-double border-blue-100 pb-6 mb-8">
+                <div class="mb-4 md:mb-0">
+                    <h1 class="text-3xl font-black text-blue-700 leading-none mb-1 uppercase tracking-tight">Cupid General Hospital</h1>
+                    <p class="mono-font text-xs tracking-[0.3em] text-gray-400 font-bold uppercase">Department: Cardiology & Matrimony</p>
+                    <div class="mt-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-md">RF</div>
+                        <div>
+                            <p class="text-[10px] text-gray-400 uppercase font-bold">Host & Guardians</p>
+                            <p class="font-bold text-gray-800 text-sm">Ray Family</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0 border-blue-50">
+                    <p class="mono-font text-sm text-blue-500 font-bold">CASE ID: AH-22-02-26</p>
+                    <div class="text-5xl text-blue-100 font-black mt-2"><i class="fas fa-prescription"></i></div>
+                </div>
+            </div>
+
+            <!-- Quiz Phase -->
+            <div id="quiz-section" class="mb-10 animate-fade-in">
+                <div class="bg-blue-900 text-white p-4 rounded-t-lg flex items-center justify-between shadow-lg">
+                    <h3 class="font-bold uppercase tracking-widest text-sm"><i class="fas fa-microscope mr-2 text-blue-300"></i> Identity Verification</h3>
+                    <span id="quiz-progress" class="text-xs mono-font bg-blue-800 px-2 py-1 rounded">Step 1/3</span>
+                </div>
+                <div class="border-2 border-t-0 border-blue-900 p-6 rounded-b-lg bg-blue-50/30">
+                    <div id="q1" class="quiz-step">
+                        <p class="font-bold text-lg text-gray-800 mb-4">Diagnosis: Patient Himanshu (Er.) claims he can fix anything. What is Dr. Abhilasha's clinical reaction?</p>
+                        <div class="grid gap-3">
+                            <button onclick="nextQuestion(1)" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-left text-sm text-gray-700 font-semibold shadow-sm hover:border-blue-400">A) Believes him blindly (Symptom: High Fever)</button>
+                            <button onclick="nextQuestion(1)" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-left text-sm text-gray-700 font-semibold shadow-sm hover:border-blue-400">B) Keeps a real plumber's number on speed dial</button>
+                            <button onclick="nextQuestion(1)" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-left text-sm text-gray-700 font-semibold shadow-sm hover:border-blue-400">C) Checks if he has a medical license for fixing hearts</button>
+                        </div>
+                    </div>
+                    <div id="q2" class="quiz-step hidden">
+                        <p class="font-bold text-lg text-gray-800 mb-4">What is the most effective life-saving medicine for this couple?</p>
+                        <div class="grid gap-3">
+                            <button onclick="nextQuestion(2)" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-left text-sm text-gray-700 font-semibold shadow-sm hover:border-blue-400">A) A weekend mountain retreat</button>
+                            <button onclick="nextQuestion(2)" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-left text-sm text-gray-700 font-semibold shadow-sm hover:border-blue-400">B) Endless cups of Chai & Family Gossip</button>
+                            <button onclick="nextQuestion(2)" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-left text-sm text-gray-700 font-semibold shadow-sm hover:border-blue-400">C) Just looking at each other (Aww-dosage, 500mg)</button>
+                        </div>
+                    </div>
+                    <div id="q3" class="quiz-step hidden">
+                        <p class="font-bold text-lg text-gray-800 mb-4">Final Test: Are you prepared for the side effects (Non-stop Dancing & Overeating)?</p>
+                        <div class="grid gap-3">
+                            <button onclick="finishQuiz()" class="quiz-option bg-green-500 text-white border-none p-4 rounded-xl text-center text-lg font-black shadow-lg hover:bg-green-600 transform transition active:scale-95">CLEAR! APPLY DEFIBRILLATOR NOW</button>
+                            <button onclick="finishQuiz()" class="quiz-option bg-white border-2 border-gray-100 p-3 rounded-xl text-center text-sm text-gray-700 font-semibold shadow-sm">I've skipped 3 meals to be ready.</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription Phase -->
+            <div id="prescription-section" class="hidden animate-fade-in">
+                <!-- Live Heartbeat Monitor -->
+                <div class="mb-8">
+                    <p class="text-[10px] font-black text-gray-400 uppercase mb-2 tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        Live Cardiac Status: Incurable Love
+                    </p>
+                    <div class="ekg-container shadow-inner">
+                        <svg viewBox="0 0 400 60" preserveAspectRatio="none" class="w-full h-full">
+                            <path class="heartbeat-trace" d="M0,30 L100,30 L110,10 L120,50 L130,30 L200,30 L210,10 L220,50 L230,30 L300,30 L310,10 L320,50 L330,30 L400,30" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Patient Profile -->
+                <div class="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/50">
+                        <p class="text-[10px] uppercase font-bold text-blue-500 mb-1">Patient Alpha (Bride)</p>
+                        <p class="text-xl font-bold text-gray-900">Dr. Abhilasha Ray</p>
+                        <p class="text-[10px] text-gray-500 font-mono">Status: Chronic Happiness</p>
+                    </div>
+                    <div class="p-4 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/50">
+                        <p class="text-[10px] uppercase font-bold text-blue-500 mb-1">Patient Beta (Groom)</p>
+                        <p class="text-xl font-bold text-gray-900">Er. Himanshu Kumar</p>
+                        <p class="text-[10px] text-gray-500 font-mono">Status: Permanently Smitten</p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Consultant -->
+                <div class="bg-yellow-50 p-6 rounded-2xl border-2 border-yellow-200 mb-8 relative overflow-hidden shadow-sm">
+                    <div class="absolute -right-4 -top-4 opacity-10 text-7xl"><i class="fas fa-user-md"></i></div>
+                    <p class="text-xs font-black text-yellow-600 uppercase mb-2 tracking-widest">Appointed Consultant</p>
+                    <h2 id="guest-display" class="handwriting text-5xl text-blue-900 mb-2"></h2>
+                    <p class="text-sm text-gray-600 italic">"Your presence is clinically required for a 100% successful ceremony."</p>
+                </div>
+
+                <!-- Dosage Instructions -->
+                <div class="space-y-6 mb-10">
+                    <div class="flex gap-4">
+                        <div class="text-red-500 text-2xl pt-1"><i class="fas fa-clipboard-check"></i></div>
+                        <div class="w-full">
+                            <h4 class="font-black text-gray-800 uppercase text-xs tracking-widest mb-3">Compulsory Dosage Instructions (MUST CLICK ALL)</h4>
+                            <div class="grid gap-3">
+                                <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 hover:bg-white transition cursor-pointer group" onclick="checkDose('check1')">
+                                    <input type="checkbox" id="check1" class="medical-check w-5 h-5 accent-blue-600 pointer-events-none">
+                                    <label for="check1" class="text-sm text-gray-700 cursor-pointer group-hover:text-blue-600 transition"><b>Operation Theatre:</b> J.P. Tent, Keshav Puram, Delhi</label>
+                                </div>
+                                <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 hover:bg-white transition cursor-pointer group" onclick="checkDose('check2')">
+                                    <input type="checkbox" id="check2" class="medical-check w-5 h-5 accent-blue-600 pointer-events-none">
+                                    <label for="check2" class="text-sm text-gray-700 cursor-pointer group-hover:text-blue-600 transition"><b>Reporting Time:</b> 22nd Feb 2026, 7:00 PM Sharp</label>
+                                </div>
+                                <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 hover:bg-white transition cursor-pointer group" onclick="checkDose('check3')">
+                                    <input type="checkbox" id="check3" class="medical-check w-5 h-5 accent-blue-600 pointer-events-none">
+                                    <label for="check3" class="text-sm text-gray-700 cursor-pointer group-hover:text-blue-600 transition"><b>Treatment:</b> 500mg Paneer Dosage & Heavy Dancing</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Countdown & Map -->
+                <div class="border-y border-gray-100 py-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="text-center md:text-left">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-tighter mb-2">Heartbeat Counter (Live)</p>
+                        <div id="countdown" class="mono-font text-3xl font-bold text-gray-900 tracking-tighter mb-4">--:--:--:--</div>
+                        <button onclick="addToCalendar()" class="bg-blue-600 text-white text-[11px] px-6 py-2 rounded-full font-black hover:bg-blue-700 transition uppercase tracking-widest shadow-md">
+                            <i class="far fa-calendar-check mr-2"></i> Add to Calendar
+                        </button>
+                    </div>
+                    <div class="flex flex-col items-center gap-3">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Navigation Link</p>
+                        <div class="p-2 bg-white rounded-xl scan-glow">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://maps.google.com/?q=J.P.+Tent,+VIP+Park,+Delhi" class="w-20 h-20 rounded border border-gray-100">
+                        </div>
+                        <p class="text-[9px] text-blue-600 font-black">SCAN FOR GPS TO O.T.</p>
+                    </div>
+                </div>
+
+                <!-- Final Stamp & Leave Note -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-8 pt-4">
+                    <div class="relative min-h-[60px] flex items-center">
+                        <div id="love-stamp" class="approved-stamp">STRICTLY IN LOVE</div>
+                        <p class="text-[8px] absolute -bottom-4 left-0 text-gray-400 font-mono">REF: CUPID-001</p>
+                    </div>
+                    <div id="action-buttons" class="locked-action flex items-center gap-6">
+                        <div class="text-center group cursor-pointer" onclick="generateCertificate()">
+                            <div class="btn-pulse bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 shadow-2xl hover:scale-110 transition border-4 border-blue-100">
+                                <i class="fas fa-file-medical text-2xl"></i>
+                            </div>
+                            <p class="text-[12px] font-black text-blue-700 uppercase tracking-tight">Save My Leave Note</p>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase">Certified Presence</span>
+                        </div>
+                    </div>
+                </div>
+                <p id="lock-msg" class="text-center text-[10px] text-red-400 font-bold uppercase mt-6 animate-pulse bg-red-50 py-2 rounded-full">Administer all 3 doses above to verify records</p>
+            </div>
+
+            <div class="mt-12 text-center border-t border-gray-50 pt-6">
+                <p class="text-[10px] text-gray-400 font-mono italic">"Joined by stethoscope, bound by heart." - Cupid MD</p>
+                <p class="text-[8px] text-gray-300 mt-2 uppercase tracking-[0.5em]">Digital Signature: Ray Family</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entrance Overlay -->
+    <div id="entrance" class="fixed inset-0 bg-slate-900 z-[100] flex items-center justify-center p-6 text-center">
+        <div class="max-w-md">
+            <div class="mb-8 relative inline-block">
+                <i class="fas fa-laptop-medical text-blue-500 text-7xl animate-pulse"></i>
+                <div class="absolute -inset-4 bg-blue-500/10 rounded-full blur-2xl"></div>
+            </div>
+            <h1 class="text-white text-3xl font-black mb-4 uppercase tracking-tight">Security Alert!</h1>
+            <p class="text-slate-400 mb-10 text-lg leading-relaxed font-light">
+                Medical Records for <span class="text-blue-400 font-bold underline">Abhilasha & Himanshu</span> are locked. Proceed only if you are an authorized well-wisher.
+            </p>
+            <button onclick="startApp()" class="group relative bg-blue-600 hover:bg-blue-500 text-white font-black py-5 px-12 rounded-full text-xl shadow-[0_0_30px_rgba(37,99,235,0.4)] transition-all active:scale-95 overflow-hidden">
+                <span class="relative z-10 flex items-center gap-3">
+                    <i class="fas fa-unlock-alt"></i> ENTER CONSULTATION
+                </span>
+                <div class="absolute inset-0 bg-white/10 group-hover:translate-x-full transition-transform duration-500"></div>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // HANDLE PERSONALIZED LINKS:
+        const urlParams = new URLSearchParams(window.location.search);
+        let g = urlParams.get('guest') || "Our Dearest Guest";
+        
+        // Removed "Dr." prefix
+        document.getElementById('guest-display').innerText = g;
+
+        let audioCtx;
+        
+        function playHeartbeatSound() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            const playThump = (time, freq, volume, duration) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, time);
+                osc.frequency.exponentialRampToValueAtTime(10, time + duration);
+                gain.gain.setValueAtTime(volume, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + duration);
+            };
+            playThump(now, 60, 0.4, 0.15);
+            playThump(now + 0.25, 50, 0.3, 0.12);
+        }
+
+        function playStampSound() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const noise = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            noise.type = 'square';
+            noise.frequency.setValueAtTime(150, now);
+            noise.frequency.exponentialRampToValueAtTime(40, now + 0.1);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            noise.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start();
+            noise.stop(now + 0.1);
+        }
+
+        function startApp() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const beep = document.getElementById('beep-sound');
+            beep.play();
+            
+            playHeartbeatSound();
+            setInterval(playHeartbeatSound, 3000);
+
+            document.getElementById('entrance').classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => document.getElementById('entrance').classList.add('hidden'), 500);
+        }
+
+        function nextQuestion(num) {
+            playHeartbeatSound();
+            document.getElementById(`q${num}`).classList.add('hidden');
+            document.getElementById(`q${num+1}`).classList.remove('hidden');
+            document.getElementById('quiz-progress').innerText = `Step ${num+1}/3`;
+        }
+
+        function finishQuiz() {
+            playHeartbeatSound();
+            const shock = document.getElementById('shock-layer');
+            shock.classList.add('shock-flash');
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('prescription-section').classList.remove('hidden');
+            startVitals();
+            setTimeout(() => shock.classList.remove('shock-flash'), 400);
+        }
+
+        function checkDose(id) {
+            const cb = document.getElementById(id);
+            if(!cb.checked) {
+                cb.checked = true;
+                playHeartbeatSound();
+                checkAllDoses();
+            }
+        }
+
+        function checkAllDoses() {
+            const c1 = document.getElementById('check1').checked;
+            const c2 = document.getElementById('check2').checked;
+            const c3 = document.getElementById('check3').checked;
+
+            if (c1 && c2 && c3) {
+                const stamp = document.getElementById('love-stamp');
+                const music = document.getElementById('song-music');
+                music.volume = 0.5;
+                music.play().catch(e => console.log("Music failed", e));
+
+                setTimeout(() => {
+                    playStampSound();
+                    stamp.classList.add('stamp-active');
+                    document.getElementById('action-buttons').classList.remove('locked-action');
+                    document.getElementById('lock-msg').classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function startVitals() {
+            const items = ['❤️', '🩺', '✨', '💊'];
+            setInterval(() => {
+                const p = document.createElement('div');
+                p.className = 'floating-element text-3xl';
+                p.innerHTML = items[Math.floor(Math.random() * items.length)];
+                p.style.left = Math.random() * 90 + 5 + 'vw';
+                p.style.animationDuration = Math.random() * 2 + 3 + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 5000);
+            }, 700);
+        }
+
+        function updateCount() {
+            const target = new Date("Feb 22, 2026 19:00:00").getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+            if (diff <= 0) {
+                document.getElementById('countdown').innerText = "VITAL STATUS: MARRIED!";
+                return;
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('countdown').innerText = `${d}d : ${h}h : ${m}m : ${s}s`;
+        }
+        setInterval(updateCount, 1000);
+        updateCount();
+
+        function addToCalendar() {
+            const icsData = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+URL:${window.location.href}
+DTSTART:20260222T190000
+DTEND:20260223T020000
+SUMMARY:Medical Wedding: Abhilasha & Himanshu
+DESCRIPTION:Mandatory medical presence required!
+LOCATION:J.P. Tent, VIP Park, Keshav Puram, Delhi-110035
+END:VEVENT
+END:VCALENDAR`;
+            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', 'Wedding_Appointment.ics');
+            link.click();
+        }
+
+        function generateCertificate() {
+            const msg = `OFFICIAL MEDICAL CLEARANCE\n\nNAME: ${g}\nEVENT: Wedding of Abhilasha & Himanshu\nDATE: 22nd February 2026\n\nCLINICAL ADVICE: \nPatient is cleared for high-dosage happiness.\n\nSTAMP OF APPROVAL: Ray Family\nREF: LOVE-CASE-2026`;
+            const blob = new Blob([msg], {type: "text/plain"});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Wedding_Clearance_${g}.txt`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
